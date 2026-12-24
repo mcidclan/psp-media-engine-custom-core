@@ -67,39 +67,39 @@
 // define the non-cached kernel mutex
 #define meLibMutex hw(0xbc100048)
 
-#define meLibUnlockHwUserRegisters()            \
-{                                               \
+#define meLibUnlockHwUserRegisters()          \
+{                                             \
   const u32 START = 0xbc000030;               \
   const u32 END   = 0xbc000044;               \
   for(u32 reg = START; reg <= END; reg+=4) {  \
-    hw(reg) = -1;                               \
-  }                                             \
-  meLibSync();                                  \
-}                                               \
+    hw(reg) = -1;                             \
+  }                                           \
+  meLibSync();                                \
+}                                             \
   
 
-#define meLibUnlockMemory()                     \
-{                                               \
+#define meLibUnlockMemory()                   \
+{                                             \
   const u32 START = 0xbc000000;               \
   const u32 END   = 0xbc00002c;               \
   for(u32 reg = START; reg <= END; reg+=4) {  \
-    hw(reg) = -1;                               \
-  }                                             \
-  meLibSync();                                  \
-}                                               \
+    hw(reg) = -1;                             \
+  }                                           \
+  meLibSync();                                \
+}                                             \
 
-#define meLibAVCSetTransferConfig()               \
-{                                                 \
-  hw(0xBCC00000) = 0x1612223; /* bus ctrl */      \
-  hw(0xBCC00010) = 1;         /* status, reset */ \
-  while (hw(0xBCC00010)) {                        \
-    meLibSync();                                  \
-  };                                              \
-  hw(0xBCC00070) = 0;  /* enable */               \
-  hw(0xBCC00020) = -1; /* pacing, timing? */      \
-  hw(0xBCC00030) = 1;  /* burst */                \
-  hw(0xBCC00040) = 2;  /* route */                \
-  meLibSync();                                    \
+#define meLibAVCSetTransferConfig()   \
+{                                     \
+  hw(0xBCC00000) = 0x1612223;         \
+  hw(0xBCC00010) = 1;                 \
+  while (hw(0xBCC00010)) {            \
+    meLibSync();                      \
+  };                                  \
+  hw(0xBCC00070) = 0;                 \
+  hw(0xBCC00020) = -1;                \
+  hw(0xBCC00030) = 1;                 \
+  hw(0xBCC00040) = 2;                 \
+  meLibSync();                        \
 }
 
 #define meLibSuspendCpuIntr(var) \
@@ -125,7 +125,7 @@ typedef struct Uncached32 {
   void* base;
 } Uncached32;
 
-#define meLibGetUncached32(var, size)       \
+#define meLibGetUncached32(var, size) \
   Uncached32 _##var = {&(var), NULL}; \
   meLibAllocUncached32(&_##var, size);
 
