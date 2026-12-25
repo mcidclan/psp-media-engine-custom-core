@@ -53,7 +53,7 @@
 #define meCoreBusClockMemoryStickSelect            ((int   (*)(u32))sysCall(23))
 #define meCoreSetCpuFrequency                      ((int   (*)(u32, u32))sysCall(24))
 #define meCoreSetBusFrequency                      ((int   (*)(u32, u32))sysCall(25))
-#define meCoreDMACPrimWaitVMEFinish                ((void  (*)(void))sysCall(26))
+#define meCoreDMACPrimWaitVMEFinishHalt            ((void  (*)(void))sysCall(26))
 #define meCoreDMACPrimMuxSetConfig                 ((void  (*)(u32))sysCall(27))
 #define meCoreDMACPrimMuxSetCtrl_0x002             ((void  (*)(void))sysCall(28))
 #define meCoreDMACPrimMuxSetCtrl_0x008             ((void  (*)(void))sysCall(29))
@@ -61,7 +61,7 @@
 #define meCoreDMACPrimMuxSetCtrl_0x018             ((void  (*)(void))sysCall(31))
 #define meCoreDMACPrimSendDefaultVMEContext        ((void  (*)(void))sysCall(32))
 #define meCoreDMACPrimaryProcessUnknown_000210b4   ((void  (*)(u32, u32, u32, u32, u32, u32, u32, u32))sysCall(33))
-#define meCoreDMACPrimMuxWaitStatus                ((void  (*)(u32))sysCall(34))
+#define meCoreDMACPrimMuxWaitStatusHalt            ((void  (*)(u32))sysCall(34))
 #define meCoreMemcpy                               ((void* (*)(void*, void*, u32))sysCall(35))
 #define meCoreMemset                               ((void* (*)(void*, u32, u32))sysCall(36))
 #define meCoreEDRAMAlloc                           ((void* (*)(u32))sysCall(37))
@@ -103,8 +103,24 @@
 
 #define meCoreDMACPrimMemoryToRingBuffer           ((void  (*)(void*, u32, u32))sysCall(71))
 #define meCoreDMACPrimRingBufferToMemory           ((void  (*)(void*, u32, u32))sysCall(72))
-#define meCoreDMACPrimWaitTransferFinish           ((int   (*)(void))sysCall(73))
+#define meCoreDMACPrimWaitTransferFinishHalt       ((int   (*)(void))sysCall(73))
 #define meCoreDMACPrimPreloadVMEContext            ((int   (*)(void*))sysCall(74))
+
+static inline void meCoreDMACPrimMuxWaitStatus(const u32 mask) {
+  while (hw(0x440ff000) & mask) {
+  }
+  hw(0x440ff000) = (mask >> 8) | 0x80;
+  asm volatile("sync");
+}
+
+static inline int meCoreDMACPrimWaitTransferFinish(void) {
+  meCoreDMACPrimMuxWaitStatus(0x200);
+  return 0;
+}
+
+static inline void meCoreDMACPrimWaitVMEFinish(void) {
+  meCoreDMACPrimMuxWaitStatus(0x800);
+}
   
   
 // t2img (slim+)
